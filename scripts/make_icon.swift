@@ -1,6 +1,6 @@
 // Makes the app icon (src/testudines/assets/icon.png, 1024 px) from the turtle photo in scripts/icon_photo.png:
-// the turtle is cut out of its background, given an illustration look (flattened colors, ink outlines and a
-// white sticker border) and placed on the night-sky rounded square. It swims in from the lower right, so the
+// the turtle is cut out of its background, given an illustration look (flattened colors and ink lines over the
+// whole turtle) and placed on the night-sky rounded square. It swims in from the lower right, so the
 // edges where the photo cuts it off run off the tile.
 //
 //     swift scripts/make_icon.swift
@@ -18,8 +18,7 @@ let outURL = root.appendingPathComponent("src/testudines/assets/icon.png")
 let N: CGFloat = 1024
 let margin: CGFloat = 64          // the tile's inset from the canvas edge, as before
 let corner: CGFloat = 200         // the tile's corner radius, as before
-let scale: CGFloat = 1.65         // photo size on the icon
-let borderWidth: CGFloat = 12     // the white sticker border
+let scale: CGFloat = 1.73         // photo size on the icon: the largest that keeps the head on the tile
 
 func fail(_ message: String) -> Never { FileHandle.standardError.write((message + "\n").data(using: .utf8)!); exit(1) }
 
@@ -44,27 +43,23 @@ func scaled(_ image: CIImage) -> CIImage {
 let big = scaled(photo)
 let bigMask = scaled(mask).cropped(to: big.extent)
 
-// 3. the illustration look: smoothed, flattened colors with fine ink lines on the strongest edges
+// 3. the illustration look, over the whole turtle: smoothed, flattened colors with ink lines on the edges
 var smooth = big.applyingFilter("CINoiseReduction", parameters: ["inputNoiseLevel": 0.04, "inputSharpness": 0.2])
-for _ in 0..<4 { smooth = smooth.applyingFilter("CIMedianFilter") }
+for _ in 0..<5 { smooth = smooth.applyingFilter("CIMedianFilter") }
 let lifted = smooth.applyingFilter("CIColorControls", parameters: [
-    "inputBrightness": 0.04, "inputContrast": 1.05, "inputSaturation": 1.15,
+    "inputBrightness": 0.05, "inputContrast": 1.08, "inputSaturation": 1.2,
 ])
-let flat = lifted.applyingFilter("CIColorPosterize", parameters: ["inputLevels": 12])
+let flat = lifted.applyingFilter("CIColorPosterize", parameters: ["inputLevels": 9])
 let lines = big.applyingFilter("CILineOverlay", parameters: [
-    "inputNRNoiseLevel": 0.09, "inputNRSharpness": 0.4, "inputEdgeIntensity": 0.7,
-    "inputThreshold": 0.45, "inputContrast": 30,
+    "inputNRNoiseLevel": 0.08, "inputNRSharpness": 0.4, "inputEdgeIntensity": 0.9,
+    "inputThreshold": 0.35, "inputContrast": 35,
 ])
-let ink = lines.applyingFilter("CIColorMatrix", parameters: ["inputAVector": CIVector(x: 0, y: 0, z: 0, w: 0.55)])
+let ink = lines.applyingFilter("CIColorMatrix", parameters: ["inputAVector": CIVector(x: 0, y: 0, z: 0, w: 0.7)])
 let drawn = ink.composited(over: flat).cropped(to: big.extent)
 
-// 4. the cut-out turtle on a white sticker border
+// 4. the turtle, cut out
 let clear = CIImage(color: .clear).cropped(to: big.extent)
-let turtle = drawn.applyingFilter("CIBlendWithMask", parameters: [kCIInputBackgroundImageKey: clear, kCIInputMaskImageKey: bigMask])
-let grown = bigMask.applyingFilter("CIMorphologyMaximum", parameters: ["inputRadius": borderWidth]).cropped(to: big.extent)
-let white = CIImage(color: .white).cropped(to: big.extent)
-let border = white.applyingFilter("CIBlendWithMask", parameters: [kCIInputBackgroundImageKey: clear, kCIInputMaskImageKey: grown])
-let sticker = turtle.composited(over: border)
+let sticker = drawn.applyingFilter("CIBlendWithMask", parameters: [kCIInputBackgroundImageKey: clear, kCIInputMaskImageKey: bigMask])
 
 // 5. the tile, then the sticker, aligned to the tile's lower right so the photo's cut edges run off it
 let space = CGColorSpace(name: CGColorSpace.sRGB)!
@@ -74,8 +69,8 @@ let tileRect = CGRect(x: margin, y: margin, width: N - 2 * margin, height: N - 2
 let tile = CGPath(roundedRect: tileRect, cornerWidth: corner, cornerHeight: corner, transform: nil)
 ctx.addPath(tile)
 ctx.clip()
-let sky = CGGradient(colorsSpace: space, colors: [CGColor(srgbRed: 0x16 / 255, green: 0x23 / 255, blue: 0x3f / 255, alpha: 1),
-                                                  CGColor(srgbRed: 0x1f / 255, green: 0x4f / 255, blue: 0x6b / 255, alpha: 1)] as CFArray,
+let sky = CGGradient(colorsSpace: space, colors: [CGColor(srgbRed: 0x1f / 255, green: 0x31 / 255, blue: 0x56 / 255, alpha: 1),
+                                                  CGColor(srgbRed: 0x29 / 255, green: 0x63 / 255, blue: 0x84 / 255, alpha: 1)] as CFArray,
                      locations: [0, 1])!
 ctx.drawLinearGradient(sky, start: CGPoint(x: 0, y: N - margin), end: CGPoint(x: 0, y: margin), options: [])  // dark at the top
 let ci = CIContext(options: [.workingColorSpace: space])
