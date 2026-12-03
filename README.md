@@ -288,10 +288,12 @@ Then run the tests: `uv run pytest`.
 ```
 scripts/build_macos.sh                          # for this Mac's kind (Apple silicon or Intel)
 TESTUDINES_ARCH=x86_64 scripts/build_macos.sh   # an Intel build, on an Apple silicon Mac with Rosetta
+TESTUDINES_DMG=1 scripts/build_macos.sh         # also a disk image, for a release
 ```
 
 It builds `dist/Testudines.app` (an Intel build on an Apple silicon Mac goes
-to `dist/x86_64/Testudines.app`) and `dist/Testudines-<version>-<arch>.dmg`,
+to `dist/x86_64/Testudines.app`), and with `TESTUDINES_DMG=1` also
+`dist/Testudines-<version>-<arch>.dmg` (opt-in, because `hdiutil` briefly mounts a temporary volume to fill it),
 with an embedded Python, every library, the curriculum and the datasets. It
 removes the parts of Qt the app never uses (`scripts/prune_bundle.py`, about
 250 MB), then self-tests, signs (ad hoc) and self-tests the app again.
