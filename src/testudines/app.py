@@ -4,12 +4,12 @@ from __future__ import annotations
 import sys
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QAction, QIcon, QKeySequence
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QDialog, QHBoxLayout, QLabel, QLineEdit,
                                QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QPushButton,
                                QStackedWidget, QVBoxLayout, QWidget)
 
-from . import users
+from . import __version__, menubar, users
 from .content import Index
 from .paths import ASSETS_DIR
 from .service import Service
@@ -23,6 +23,30 @@ APP_NAME = "Testudines"
 SECTIONS = ("sql", "python")
 NAV = {"sql": ["Home", "Exercise"],
        "python": ["Today", "Curriculum", "Review", "Scratchpad", "Reference"]}
+HELP_HTML = """
+<h2>Testudines Help</h2>
+<p>Testudines is for practicing SQL and Python. Everything runs on this computer: SQL answers are graded by a
+real database engine and Python answers by real tests.</p>
+<h3>Getting around</h3>
+<ul>
+<li>Switch between <b>SQL</b> and <b>Python</b> with the buttons at the top of the sidebar or the <b>View</b>
+menu.</li>
+<li>Each page has its own shortcut in <b>View</b> (⌘1 to ⌘7).</li>
+<li>Each person's progress is kept separately. Change who's practicing with <b>File ▸ Switch User…</b>.</li>
+</ul>
+<h3>Exercises</h3>
+<ul>
+<li><b>Tools ▸ Run Code</b> (⌘↩) runs your answer and shows the result.</li>
+<li><b>Tools ▸ Check Answer</b> (⇧⌘↩) grades it.</li>
+<li><b>Tools ▸ Show Hint</b> (⇧⌘H) gives a nudge when you're stuck.</li>
+</ul>
+<h3>Review</h3>
+<p>Review cards come back when they're due. Say or type the answer, press Space to reveal it, then grade
+yourself from 1 (Again) to 4 (Easy).</p>
+<h3>Progress</h3>
+<p>Move your SQL progress to another computer with <b>File ▸ Export SQL Progress…</b> and
+<b>Import SQL Progress…</b>.</p>
+"""
 
 
 class UserDialog(QDialog):
@@ -130,12 +154,65 @@ class MainWindow(QMainWindow):
         h.addWidget(self.stack, 1)
         self.setCentralWidget(root)
 
-        for i in range(5):
-            a = QAction(f"page {i + 1}", self)
-            a.setShortcut(QKeySequence(f"Ctrl+{i + 1}"))
-            a.triggered.connect(lambda _=False, i=i: self.side.setCurrentRow(i) if i < self.side.count() else None)
-            self.addAction(a)
         self.set_user(user)
+        self._menus()
+
+    # ---- menu bar
+    def _menus(self) -> None:
+        m = menubar.menus(self)
+        add = menubar.add
+
+        f = m["File"]
+        add(f, "Switch User…", self.switch_user, "Ctrl+Shift+U")
+        f.addSeparator()
+        add(f, "Export SQL Progress…", self.sql_export)
+        add(f, "Import SQL Progress…", self.sql_import)
+        menubar.finish_file(f, self)
+
+        menubar.edit_menu(m["Edit"])
+
+        v = m["View"]
+        add(v, "SQL", lambda: self.set_section("sql"), "Ctrl+Shift+S")
+        add(v, "Python", lambda: self.set_section("python"), "Ctrl+Shift+P")
+        v.addSeparator()
+        pages = (("SQL Home", "sql", self.go_sql_home), ("SQL Exercise", "sql", self.go_sql_exercise),
+                 ("Python Today", "python", self.go_today), ("Python Curriculum", "python", self.go_map),
+                 ("Python Review", "python", self.go_review), ("Python Scratchpad", "python", self.go_scratch),
+                 ("Python Reference", "python", self.go_reference))
+        for i, (label, section, go) in enumerate(pages):
+            add(v, label, lambda section=section, go=go: self._open(section, go), f"Ctrl+{i + 1}")
+        menubar.full_screen_item(v, self)
+
+        t = m["Tools"]
+        run = add(t, "Run Code", lambda: self._page_call("run"), "Ctrl+Return")
+        check = add(t, "Check Answer", lambda: self._page_call("check"), "Ctrl+Shift+Return")
+        hint = add(t, "Show Hint", lambda: self._page_call("_hint"), "Ctrl+Shift+H")
+        t.addSeparator()
+        add(t, "Start a New SQL Track Session", lambda: self.sql_start("track"))
+        add(t, "Review Due Cards", lambda: self._open("python", self.go_review))
+
+        def update() -> None:
+            page = self.stack.currentWidget()
+            run.setEnabled(hasattr(page, "run"))
+            check.setEnabled(hasattr(page, "check"))
+            hint.setEnabled(hasattr(page, "hint_btn") and page.hint_btn.isEnabled())
+
+        t.aboutToShow.connect(update)
+        t.aboutToHide.connect(lambda: [a.setEnabled(True) for a in (run, check, hint)])
+
+        menubar.window_menu(m["Window"], self)
+        menubar.help_menu(m["Help"], self, APP_NAME, __version__, "Practice SQL and Python on your own machine.",
+                          HELP_HTML)
+
+    def _open(self, section: str, go) -> None:
+        if self.section != section:
+            self.set_section(section)
+        go()
+
+    def _page_call(self, method: str) -> None:
+        page = self.stack.currentWidget()
+        if hasattr(page, method):
+            getattr(page, method)()
 
     # ---- who's practicing
     def set_user(self, name: str) -> None:
@@ -273,6 +350,7 @@ class MainWindow(QMainWindow):
 
 
 def run() -> int:
+    menubar.set_app_name(APP_NAME)
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setStyle("Fusion")

@@ -57,6 +57,83 @@ An exercise that genuinely needs more can say so in its `exercise.toml`
 once to set up its own Python in this folder (`.tools/`, `.venv/`); it never
 touches a Python already on the machine.
 
+### Menus and keyboard shortcuts
+
+<details>
+<summary>What each menu holds, with its shortcuts (click to expand)</summary>
+
+Shortcuts are shown for macOS. On Windows and Linux, use Ctrl where ⌘ is shown. On macOS, About, Settings and Quit sit in the app menu, as on every Mac app.
+
+**Testudines (app menu, macOS)**
+
+| Item | Shortcut |
+| --- | --- |
+| About Testudines | – |
+| Quit Testudines | ⌘Q |
+
+**File**
+
+| Item | Shortcut |
+| --- | --- |
+| Switch User… | ⇧⌘U |
+| Export SQL Progress… | – |
+| Import SQL Progress… | – |
+| Close Window | ⌘W |
+
+**Edit**
+
+| Item | Shortcut |
+| --- | --- |
+| Undo | ⌘Z |
+| Redo | ⇧⌘Z |
+| Cut | ⌘X |
+| Copy | ⌘C |
+| Paste | ⌘V |
+| Delete | – |
+| Select All | ⌘A |
+
+**View**
+
+| Item | Shortcut |
+| --- | --- |
+| SQL | ⇧⌘S |
+| Python | ⇧⌘P |
+| SQL Home | ⌘1 |
+| SQL Exercise | ⌘2 |
+| Python Today | ⌘3 |
+| Python Curriculum | ⌘4 |
+| Python Review | ⌘5 |
+| Python Scratchpad | ⌘6 |
+| Python Reference | ⌘7 |
+| Enter Full Screen | ⌃⌘F (F11 on Windows) |
+
+**Tools**
+
+| Item | Shortcut |
+| --- | --- |
+| Run Code | ⌘↩ |
+| Check Answer | ⇧⌘↩ |
+| Show Hint | ⇧⌘H |
+| Start a New SQL Track Session | – |
+| Review Due Cards | – |
+
+**Window**
+
+| Item | Shortcut |
+| --- | --- |
+| Minimize | ⌘M |
+| Zoom | – |
+| Bring All to Front | – |
+| The app's window | – |
+
+**Help**
+
+| Item | Shortcut |
+| --- | --- |
+| Testudines Help | ⌘? (F1 on Windows) |
+
+</details>
+
 ## Who's practicing?
 
 The first time Testudines opens, it asks for a name. Type one and press
