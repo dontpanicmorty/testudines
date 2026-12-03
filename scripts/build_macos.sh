@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds a self-contained "Testudines.app" and a .dmg for macOS.
+# Builds a self-contained "Testudines.app" for macOS, and a .dmg when asked for one.
 # The bundle embeds its own Python and every library: the result needs no
 # internet, no uv, and no system Python. Building needs internet once.
 #
@@ -7,9 +7,12 @@
 #   TESTUDINES_ARCH=x86_64 scripts/build_macos.sh   an Intel build on an Apple silicon Mac (needs Rosetta,
 #                                                   which runs its self-test)
 #   TESTUDINES_ARCH=arm64 scripts/build_macos.sh    an Apple silicon build (only on an Apple silicon Mac)
+#   TESTUDINES_DMG=1 scripts/build_macos.sh         also a disk image, for a release
 #
 # A build for this Mac's kind goes to dist/Testudines.app; another kind goes to dist/<arch>/Testudines.app.
-# Either way the disk image is dist/Testudines-<version>-<arch>.dmg.
+# With TESTUDINES_DMG=1 the disk image is dist/Testudines-<version>-<arch>.dmg.
+# A plain build makes only the app and never mounts anything. A disk image for a release is opt-in, because
+# hdiutil briefly mounts a temporary volume to fill it.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$HERE"
@@ -136,21 +139,25 @@ touch "$APP"
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 [ -x "$LSREGISTER" ] && [ "$ARCH" = "$HOST_ARCH" ] && "$LSREGISTER" -f "$APP" || true
 
-echo "==> Disk image"
-DMG="$DIST/Testudines-${VERSION}-${ARCH}.dmg"
-rm -f "$DMG"
-STAGE="$TMP/dmg"
-mkdir -p "$STAGE"
-cp -R "$APP" "$STAGE/"
-ln -s /Applications "$STAGE/Applications"
-# hdiutil fails now and then with "Resource busy" (often on CI machines), so try a few times
-for attempt in 1 2 3 4 5; do
-  if hdiutil create -volname "Testudines" -srcfolder "$STAGE" -ov -format UDZO "$DMG"; then break; fi
-  [ "$attempt" = 5 ] && { echo "Creating the disk image failed 5 times" >&2; exit 1; }
-  echo "Disk image attempt $attempt failed; retrying in 10 seconds"
-  sleep 10
-done
+if [ "${TESTUDINES_DMG:-0}" = 1 ]; then
+  echo "==> Disk image"
+  DMG="$DIST/Testudines-${VERSION}-${ARCH}.dmg"
+  rm -f "$DMG"
+  STAGE="$TMP/dmg"
+  mkdir -p "$STAGE"
+  cp -R "$APP" "$STAGE/"
+  ln -s /Applications "$STAGE/Applications"
+  # hdiutil fails now and then with "Resource busy" (often on CI machines), so try a few times
+  for attempt in 1 2 3 4 5; do
+    if hdiutil create -volname "Testudines" -srcfolder "$STAGE" -ov -format UDZO "$DMG"; then break; fi
+    [ "$attempt" = 5 ] && { echo "Creating the disk image failed 5 times" >&2; exit 1; }
+    echo "Disk image attempt $attempt failed; retrying in 10 seconds"
+    sleep 10
+  done
+fi
 rm -rf "$TMP"
 echo
 echo "Built:"
-du -sh "$APP" "$DMG"
+du -sh "$APP"
+[ "${TESTUDINES_DMG:-0}" = 1 ] && du -sh "$DMG"
+true
