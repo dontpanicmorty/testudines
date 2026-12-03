@@ -313,8 +313,8 @@ Intel Mac and Windows on every push, uploading the three builds as artifacts.
 `testudines selftest` (`./run.sh selftest`) checks an installation end to end:
 the content, SQL and Python grading, users, and every page.
 
-The icon is made from the turtle photo in `scripts/icon_photo.png` by `scripts/make_icon.swift`, which cuts the
-turtle out and gives it an illustration look (`swift scripts/make_icon.swift` writes `src/testudines/assets/icon.png`).
+The icon is the turtle illustration in `scripts/icon_art.jpg`, cropped square and placed on the rounded tile by
+`scripts/make_icon.swift` (`swift scripts/make_icon.swift` writes `src/testudines/assets/icon.png`).
 
 ## Known gaps
 

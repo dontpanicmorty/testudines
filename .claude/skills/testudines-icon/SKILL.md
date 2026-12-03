@@ -1,6 +1,6 @@
 ---
 name: testudines-icon
-description: Mandatory workflow for any change to the Testudines application icon or artwork. Use this whenever generating, previewing or editing the icon (the turtle photo, its illustration filter, the sky tile, colors, text) in scripts/make_icon.swift, scripts/icon_photo.png or src/testudines/assets/icon.png.
+description: Mandatory workflow for any change to the Testudines application icon or artwork. Use this whenever generating, previewing or editing the icon (the turtle illustration, its crop, the tile, colors, text) in scripts/make_icon.swift, scripts/icon_art.jpg or src/testudines/assets/icon.png.
 ---
 
 # Testudines icon: mandatory apply-and-verify workflow
@@ -25,11 +25,11 @@ deliverable.
 no "let me know if this looks right first" pause.** Every icon edit does all
 of these steps, every time:
 
-1. Edit `scripts/make_icon.swift` (it cuts the turtle out of `scripts/icon_photo.png`
-   with Vision, applies the illustration filter with Core Image and places it on
-   the sky tile) and run it from the repo root: `swift scripts/make_icon.swift`.
-   It writes the 1024px `src/testudines/assets/icon.png`, which is both the
-   window icon and the source of every packaged icon.
+1. Edit `scripts/make_icon.swift` (it crops the turtle illustration in
+   `scripts/icon_art.jpg` to a square and places it on the rounded tile) and run
+   it from the repo root: `swift scripts/make_icon.swift`. It writes the 1024px
+   `src/testudines/assets/icon.png`, which is both the window icon and the
+   source of every packaged icon.
 2. Rebuild the app: `scripts/build_macos.sh`. It turns `icon.png` into the
    `.icns`, self-tests and signs the app, and refreshes Launch Services so
    Finder and the Dock don't show a cached icon.
