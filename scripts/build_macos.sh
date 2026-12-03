@@ -33,6 +33,14 @@ else
 fi
 RES="$APP/Contents/Resources"
 TMP="$DIST/build-tmp-$ARCH"
+
+# Every build carries the app icon: stop if it isn't in the app (checked again for the disk image's copy).
+require_icon() {
+  local icon
+  icon="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$1/Contents/Info.plist" 2>/dev/null || true)"
+  [ -n "$icon" ] && [ -s "$1/Contents/Resources/${icon%.icns}.icns" ] \
+    || { echo "The app icon is missing from $1" >&2; exit 1; }
+}
 VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml | head -1)"
 
 # --- uv (build-time only) -------------------------------------------------
@@ -133,6 +141,7 @@ codesign --verify --deep --strict "$APP"
 echo "==> Re-running self-test on the signed app; the seal must survive a run"
 TESTUDINES_HOME="$TMP/selftest-data2" QT_QPA_PLATFORM=offscreen "$APP/Contents/MacOS/Testudines" selftest >/dev/null
 codesign --verify --deep --strict "$APP" && echo "signature intact"
+require_icon "$APP"
 # The app is rebuilt at the same path, often while the old one is open: tell macOS it changed,
 # so Finder and the Dock show its icon instead of a cached blank one.
 touch "$APP"
@@ -147,6 +156,7 @@ if [ "${TESTUDINES_DMG:-0}" = 1 ]; then
   mkdir -p "$STAGE"
   cp -R "$APP" "$STAGE/"
   ln -s /Applications "$STAGE/Applications"
+  require_icon "$STAGE/Testudines.app"
   # hdiutil fails now and then with "Resource busy" (often on CI machines), so try a few times
   for attempt in 1 2 3 4 5; do
     if hdiutil create -volname "Testudines" -srcfolder "$STAGE" -ov -format UDZO "$DMG"; then break; fi
