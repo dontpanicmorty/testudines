@@ -203,3 +203,23 @@ def test_runner_stops_programs_learner_code_started():
             if (p.info["name"] or "").lower().startswith("python") and p.info["cmdline"]
             and p.info["cmdline"][-1].endswith("#testudines-child")]
     assert left == []
+
+
+def test_menu_bar_has_the_standard_menus(tmp_path, monkeypatch):
+    monkeypatch.setenv("TESTUDINES_HOME", str(tmp_path))
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    t = reload_all()
+    from PySide6.QtWidgets import QApplication
+    app = QApplication.instance() or QApplication([])
+    win = t.app.MainWindow(t.users.add("Tester"))
+    bar = win.menuBar().actions()
+    assert [a.text() for a in bar] == ["File", "Edit", "View", "Tools", "Window", "Help"]
+    for menu_action in bar:
+        assert [a for a in menu_action.menu().actions() if not a.isSeparator()], menu_action.text()
+    view = {a.text(): a for a in bar[2].menu().actions()}
+    view["Python Reference"].trigger()
+    app.processEvents()
+    assert win.section == "python" and win.stack.currentWidget() is win.ref
+    view["SQL Home"].trigger()
+    app.processEvents()
+    assert win.section == "sql" and win.stack.currentWidget() is win.sql_home
