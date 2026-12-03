@@ -15,3 +15,7 @@ a task includes committing/pushing it.
 
 If in doubt, leave the changes staged/unstaged in the working tree and ask
 before running `git commit` or `git push`.
+
+## Rules for changes
+- Never put personal information in this app: no names, usernames, email addresses, home-folder paths, machine names or personal file and folder names. That covers code, scripts, docs, tests, sample data, comments and build settings such as bundle identifiers. Building or running the app must never require personal information.
+- No Claude Code watermarks or attribution: no `Co-Authored-By: Claude` trailers or "Generated with Claude Code" lines in commits, pull requests, releases or files.
